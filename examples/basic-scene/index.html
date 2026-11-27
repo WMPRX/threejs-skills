@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Basit three.js sahnesi</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111318; }
+    canvas { display: block; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111318);
+    scene.fog = new THREE.Fog(0x111318, 10, 40);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(3, 2.5, 5);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 0.5, 0);
+
+    // Zemin
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0x2a2f3a, roughness: 0.9 }),
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Küp
+    const cube = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ color: 0x3a86ff, roughness: 0.4 }),
+    );
+    cube.position.set(-1.2, 0.5, 0);
+    cube.castShadow = true;
+    scene.add(cube);
+
+    // Küre
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.6, 48, 24),
+      new THREE.MeshStandardMaterial({ color: 0xff006e, roughness: 0.2, metalness: 0.3 }),
+    );
+    sphere.position.set(1.2, 0.6, 0);
+    sphere.castShadow = true;
+    scene.add(sphere);
+
+    // Işıklar
+    const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+    sun.position.set(4, 6, 3);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    scene.add(sun);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    renderer.setAnimationLoop(() => {
+      timer.update();
+      const dt = timer.getDelta();
+      cube.rotation.y += dt;
+      cube.rotation.x += dt * 0.5;
+      sphere.position.y = 0.6 + Math.abs(Math.sin(timer.getElapsed() * 2)) * 0.8;
+      controls.update();
+      renderer.render(scene, camera);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
